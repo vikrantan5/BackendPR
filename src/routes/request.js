@@ -4,6 +4,8 @@ const requestRouter = express.Router();
 const User = require("../models/user");
 const Connection = require("../models/connectionrequest");
 
+// =================================================================================================================
+
 requestRouter.post(
   "/request/send/:status/:toUserId",
   userAuth,
@@ -64,6 +66,8 @@ requestRouter.post(
   },
 );
 
+// ===============================================================================================================
+
 requestRouter.post(
   "/request/review/:status/:toUserId",
   userAuth,
@@ -108,3 +112,5 @@ requestRouter.post(
 );
 
 module.exports = requestRouter;
+
+// ==================================================================================================================================
