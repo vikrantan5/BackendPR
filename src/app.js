@@ -2,9 +2,10 @@ const express = require("express");
 const app = express();
 
 const cors  =require("cors")
+// 3. CORS mein apna deployed frontend URL bhi daal
 app.use(cors({
-  origin:["http://localhost:5173" , "http://localhost:5174"],
-  credentials:true
+  origin: ["http://localhost:5173", "http://localhost:5174", "https://lumetrix-iota.vercel.app"],
+  credentials: true
 }))
 require("dotenv").config();
 app.use(express.json());
@@ -26,17 +27,19 @@ app.use("/", requestRouter);
 app.use("/", userRouter);
 app.use('/', paymentRouter)
 
+// 1. Catch mein asli error print kar
 connectDB()
   .then(() => {
     console.log("connecte to DB");
-    app.listen(3000, () => {
-      console.log("connected to 3000 port");
+    // 2. Render apna PORT khud deta hai
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+      console.log("server running on", PORT);
     });
   })
   .catch((err) => {
-    console.log("not connected ");
+    console.log("not connected:", err.message);
   });
-
 
 
 
