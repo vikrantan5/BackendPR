@@ -51,60 +51,41 @@ paymentRouter.post("/payment/create", userAuth, async (req, res) => {
 });
 
 paymentRouter.post("/payment/webhook", async (req, res) => {
+  console.log("WEBHOOK HIT:", req.body.event);
   try {
     const webhookSignature = req.get("X-Razorpay-Signature");
     const isWebhookValid = validateWebhookSignature(
-      JSON.stringify(req.body),
+      req.rawBody,
       webhookSignature,
-      process.env.RAZORPAY_WEBHOOK_SECRET,
+      process.env.RAZORPAY_WEBHOOK_SECRET
     );
 
     if (!isWebhookValid) {
-      return res.json({
-        message: "Webhook signature is invalid",
-      });
+      return res.status(400).json({ message: "Webhook signature is invalid" });
     }
 
+    const event = req.body.event;
+    const paymentDetails = req.body.payload.payment.entity;
 
-    //update mypayment sdtatus in db 
-const paymentDetails = req.body.payload.payment.entity
-    const payment = await paymentModel.findOne()
+    const payment = await paymentModel.findOne({ orderId: paymentDetails.order_id });
+    if (!payment) {
+      return res.status(200).json({ message: "order not found, ignored" });
+    }
 
-    payment.status = paymentDetails.status
+    payment.status = paymentDetails.status;
+    await payment.save();
 
+    if (event === "payment.captured") {
+      const user = await User.findById(payment.userId);
+      user.isPremium = true;
+      user.membershipType = payment.notes.membershipType;
+      await user.save();
+    }
 
-    await payment.save()
-
-
-    const user = await User.findOne({_id:payment.userId})
-
-    user.isPremium =true
-    user.membershipType = payment.notes.membershipType
-
-    await user.save()
-
-
-
-
-    //update the userr as premium
-
-
-    //then return succes response to razorpay
-    // if (req.body.event == "payment.captured") {
-    // }
-    // if (req.body.event == "payment.failed") {
-    // }
-
-
-
-    return res.status(200).json({
-        message:"webhook recieved successfully"
-    })
+    return res.status(200).json({ message: "webhook received successfully" });
   } catch (err) {
-    return res.status(400).json({
-      message: "there is an error in razorpay payment",
-      data: err.message,
-    });
+    console.log("WEBHOOK ERROR:", err.message);
+    return res.status(400).json({ message: "webhook error", data: err.message });
   }
 });
 

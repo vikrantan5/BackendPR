@@ -8,7 +8,11 @@ app.use(cors({
   credentials: true
 }))
 require("dotenv").config();
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf.toString();
+  },
+}));
 const connectDB = require("./config/database");
 
 const cookieParser = require("cookie-parser");
