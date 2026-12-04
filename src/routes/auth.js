@@ -61,7 +61,14 @@ authRouter.post("/login", async (req, res) => {
     const token = await user.getJwt();
     // console.log(token);
 
-    res.cookie("token", token, { expires: new Date(Date.now() + 8 * 3600000) });
+const isProd = process.env.NODE_ENV === "production";
+
+res.cookie("token", token, {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
+  expires: new Date(Date.now() + 8 * 3600000),
+});
     res.send(user);
   } catch (err) {
     res.status(400).send("there is error" + err);
@@ -69,8 +76,12 @@ authRouter.post("/login", async (req, res) => {
 });
 
 authRouter.post("/logout", (req, res) => {
-  res.cookie("token", null, {
-    expires: new Date(Date.now()),
+  const isProd = process.env.NODE_ENV === "production";
+
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
   });
 
   res.send("user loged out");

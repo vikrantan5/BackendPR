@@ -1,6 +1,6 @@
 const express = require("express");
 const app = express();
-
+app.set("trust proxy", 1);
 const cors  =require("cors")
 // 3. CORS mein apna deployed frontend URL bhi daal
 app.use(cors({
